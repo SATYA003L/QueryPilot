@@ -1,8 +1,8 @@
-# Agentic SQL Data Analyst
+# QueryPilot
 
 A **Text-to-Action** AI agent that converts natural language questions into SQL queries, executes them against a live database, and automatically generates visual reports — all in a multi-turn conversational interface.
 
-Built with **FastAPI**, **Claude (Anthropic)**, **SQLite**, and **Matplotlib**.
+Built with **FastAPI**, **Groq**, **SQLite**, and **Matplotlib**.
 
 ---
 
@@ -20,7 +20,7 @@ This project demonstrates three ideas that matter in modern AI engineering:
 
 ## Demo
 
-```
+```text
 User  → "What are the top 5 products by total revenue?"
 Agent → calls get_schema()
       → calls run_sql("SELECT p.name, SUM(oi.quantity * oi.unit_price) ...")
@@ -35,7 +35,7 @@ Agent → calls render_chart(...) using the prior query's results
 
 ## Architecture
 
-```
+```text
 Browser / curl
       │
       ▼
@@ -50,7 +50,7 @@ FastAPI  (main.py)
 Agentic loop  (agent.py)
   ┌─────────────────────────────────────────────┐
   │  while stop_reason != "end_turn":           │
-  │    response = claude(history, tools)        │
+  │    response = groq(history, tools)          │
   │    if tool_use → dispatch → append result  │
   └─────────────────────────────────────────────┘
       │
@@ -72,10 +72,10 @@ SQLite  (db/sales.db)
 
 ## Project structure
 
-```
-sql-analyst/
+```text
+QueryPilot/
 ├── main.py               # FastAPI app — endpoints, session store, lifespan
-├── agent.py              # Agentic loop: Claude ↔ tool dispatch ↔ history
+├── agent.py              # Agentic loop: Groq ↔ tool dispatch ↔ history
 │
 ├── tools/
 │   ├── __init__.py
@@ -102,8 +102,8 @@ sql-analyst/
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/your-username/sql-analyst.git
-cd sql-analyst
+git clone https://github.com/SATYA003L/QueryPilot.git
+cd QueryPilot
 pip install -r requirements.txt
 ```
 
@@ -111,10 +111,10 @@ pip install -r requirements.txt
 
 ```bash
 # macOS / Linux
-export ANTHROPIC_API_KEY=sk-ant-...
+export GROQ_API_KEY=gsk_...
 
 # Windows (PowerShell)
-$env:ANTHROPIC_API_KEY="sk-ant-..."
+$env:GROQ_API_KEY="gsk_..."
 ```
 
 ### 3. Run
@@ -209,12 +209,12 @@ The seed script generates a reproducible fictional sales dataset (`random.seed(4
 ## Requirements
 
 - Python 3.11+
-- Anthropic API key ([get one here](https://console.anthropic.com))
+- Groq API key ([get one here](https://console.groq.com))
 
-```
+```text
 fastapi==0.115.6
 uvicorn[standard]==0.32.1
-anthropic==0.40.0
+groq
 matplotlib==3.9.4
 pydantic==2.10.4
 ```
@@ -226,7 +226,7 @@ pydantic==2.10.4
 - **Postgres support** — swap `sqlite3` for `asyncpg` and update `DB_PATH` to a connection string
 - **Redis sessions** — replace the in-memory dict with Redis for multi-worker deployments
 - **Auth** — add an API key header check in a FastAPI dependency
-- **Streaming responses** — use `anthropic.stream()` and FastAPI `StreamingResponse` to stream Claude's answer token-by-token
+- **Streaming responses** — use Groq streaming and FastAPI `StreamingResponse` to stream answers token-by-token
 - **CSV export** — add a `GET /export/{session_id}` endpoint that returns the last query result as a CSV
 
 ---
