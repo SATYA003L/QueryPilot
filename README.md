@@ -2,7 +2,7 @@
 
 A **Text-to-Action** AI agent that converts natural language questions into SQL queries, executes them against a live database, and automatically generates visual reports — all in a multi-turn conversational interface.
 
-Built with **FastAPI**, **Groq**, **SQLite**, and **Matplotlib**.
+Built with **FastAPI**, **Anthropic**, **SQLite**, and **Matplotlib**.
 
 ---
 
@@ -50,7 +50,7 @@ FastAPI  (main.py)
 Agentic loop  (agent.py)
   ┌─────────────────────────────────────────────┐
   │  while stop_reason != "end_turn":           │
-  │    response = groq(history, tools)          │
+  │    response = anthropic(history, tools)          │
   │    if tool_use → dispatch → append result  │
   └─────────────────────────────────────────────┘
       │
@@ -75,7 +75,7 @@ SQLite  (db/sales.db)
 ```text
 QueryPilot/
 ├── main.py               # FastAPI app — endpoints, session store, lifespan
-├── agent.py              # Agentic loop: Groq ↔ tool dispatch ↔ history
+├── agent.py              # Agentic loop: Anthropic ↔ tool dispatch ↔ history
 │
 ├── tools/
 │   ├── __init__.py
@@ -111,10 +111,10 @@ pip install -r requirements.txt
 
 ```bash
 # macOS / Linux
-export GROQ_API_KEY=gsk_...
+export ANTHROPIC_API_KEY="<your-key>"
 
 # Windows (PowerShell)
-$env:GROQ_API_KEY="gsk_..."
+$env:ANTHROPIC_API_KEY="<your-key>"
 ```
 
 ### 3. Run
@@ -209,12 +209,12 @@ The seed script generates a reproducible fictional sales dataset (`random.seed(4
 ## Requirements
 
 - Python 3.11+
-- Groq API key ([get one here](https://console.groq.com))
+- Anthropic API key ([get one here](https://console.anthropic.com))
 
 ```text
 fastapi==0.115.6
 uvicorn[standard]==0.32.1
-groq
+anthropic==0.40.0
 matplotlib==3.9.4
 pydantic==2.10.4
 ```
@@ -226,11 +226,15 @@ pydantic==2.10.4
 - **Postgres support** — swap `sqlite3` for `asyncpg` and update `DB_PATH` to a connection string
 - **Redis sessions** — replace the in-memory dict with Redis for multi-worker deployments
 - **Auth** — add an API key header check in a FastAPI dependency
-- **Streaming responses** — use Groq streaming and FastAPI `StreamingResponse` to stream answers token-by-token
+- **Streaming responses** — use Anthropic streaming and FastAPI `StreamingResponse` to stream answers token-by-token
 - **CSV export** — add a `GET /export/{session_id}` endpoint that returns the last query result as a CSV
 
 ---
 
 ## License
 
-MIT
+The repository license file contains [the Unlicense](LICENSE). See [third-party notes](THIRD_PARTY_NOTICES.md) for scope.
+
+## Repository guidance
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
